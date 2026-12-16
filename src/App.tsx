@@ -1,4 +1,13 @@
 import { useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Calculator,
+  CheckCircle2,
+  RotateCcw,
+  Scale,
+} from 'lucide-react';
 import type {
   CalculationResult,
   CalculatorState,
@@ -14,6 +23,15 @@ import {
   calculatePullingForce,
   toKilograms,
 } from './utils/calculations';
+import {
+  LkwGrossIcon,
+  LkwKleinIcon,
+  LoadIcon,
+  PkwIcon,
+  SlopeIcon,
+  SurfaceIcon,
+  TransporterIcon,
+} from './components/Icons';
 
 const INITIAL_STATE: CalculatorState = {
   massMethod: null,
@@ -32,21 +50,28 @@ const AXLE_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 
 const STEP_PROGRESS: Record<StepId, number> = {
   landing: 0,
-  method: 20,
-  directMass: 20,
-  directAxles: 30,
-  vehicleType: 40,
-  totalAxles: 40,
-  doubleAxles: 40,
-  loadLevel: 40,
-  brakedAxles: 60,
-  surface: 80,
-  slope: 100,
+  method: 15,
+  directMass: 30,
+  directAxles: 45,
+  vehicleType: 25,
+  totalAxles: 35,
+  doubleAxles: 45,
+  loadLevel: 55,
+  brakedAxles: 70,
+  surface: 85,
+  slope: 95,
   result: 100,
 };
 
 const assetUrl = (filename: string) =>
   `${import.meta.env.BASE_URL}${filename}`;
+
+const cardClass = (selected: boolean) =>
+  `flex flex-col items-center justify-center gap-3 rounded-xl border-2 p-5 text-center font-semibold transition-all cursor-pointer active:scale-[0.98] ${
+    selected
+      ? 'border-red-500 bg-red-500/15 text-white shadow-lg shadow-red-500/10'
+      : 'border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800/80'
+  }`;
 
 export function App() {
   const [step, setStep] = useState<StepId>('landing');
@@ -195,440 +220,557 @@ export function App() {
 
   if (step === 'landing') {
     return (
-      <div className="landing">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-5 py-10 text-center">
         <img
           src={assetUrl('Logo_Zugkraftberechnung.png')}
           alt="Zugkraftberechnung Logo – Feuerwehr Hannover"
-          className="logo"
+          className="mb-6 h-44 w-auto object-contain drop-shadow-xl"
         />
-        <h1 className="title">Zugkraftberechnung</h1>
-        <p className="subtitle">
-          Feuerwehr Hannover - Feuer- und Rettungswache 5
+        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-zinc-400">
+          Version 2.0 · Offline-fähig (PWA)
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Zugkraftberechnung
+        </h1>
+        <p className="mt-2 text-base text-zinc-400">
+          Feuerwehr Hannover – Feuer- und Rettungswache 5
         </p>
-        <p className="version">Version 2.0 (React + TypeScript)</p>
-        <p className="disclaimer">
-          Hinweis: Bei den berechneten Werten handelt es sich um Schätzwerte zur
-          groben Orientierung. Der Kranmaschinist trägt die volle Verantwortung
-          für sein Handeln und muss die örtlichen Gegebenheiten sowie weitere
-          Einflussfaktoren eigenständig bewerten.
-        </p>
+
+        <div className="mt-6 rounded-xl border border-red-500/40 bg-red-950/25 p-4 text-left text-sm text-red-200">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+            <p>
+              Hinweis: Bei den berechneten Werten handelt es sich um Schätzwerte
+              zur groben Orientierung. Der Kranmaschinist trägt die volle
+              Verantwortung für sein Handeln und muss die örtlichen
+              Gegebenheiten sowie weitere Einflussfaktoren eigenständig
+              bewerten.
+            </p>
+          </div>
+        </div>
+
         <button
           type="button"
-          className="start-button"
           onClick={() => setStep('method')}
+          className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-500 active:scale-[0.99] sm:w-auto sm:min-w-64"
         >
+          <Calculator className="h-5 w-5" />
           Berechnung starten
         </button>
-        <div className="copyright">
-          © 2024 Feuerwehr Hannover - Feuer- und Rettungswache 5 by Benjamin
+
+        <footer className="mt-10 text-xs text-zinc-500">
+          © 2024 Feuerwehr Hannover – Feuer- und Rettungswache 5 by Benjamin
           Kreitz
-        </div>
-      </div>
+        </footer>
+      </main>
     );
   }
 
   return (
-    <div className="container">
-      {step !== 'result' && (
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: `${STEP_PROGRESS[step]}%` }}
-          />
-        </div>
-      )}
+    <main className="mx-auto min-h-dvh max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+      <header className="mb-5 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={resetCalculator}
+          className="text-sm font-semibold text-zinc-400 transition hover:text-white"
+        >
+          KranIQ · Zugkraft
+        </button>
+        <span className="text-xs font-medium text-zinc-500">
+          {STEP_PROGRESS[step]}%
+        </span>
+      </header>
 
-      {step === 'method' && (
-        <div>
-          <h1>Masse bestimmen</h1>
-          <div className="button-group">
-            <button
-              type="button"
-              className={`number-button ${state.massMethod === 'direct' ? 'selected' : ''}`}
-              onClick={() => handleSelectMassMethod('direct')}
-            >
-              Direkte Eingabe
-            </button>
-            <button
-              type="button"
-              className={`number-button ${state.massMethod === 'estimate' ? 'selected' : ''}`}
-              onClick={() => handleSelectMassMethod('estimate')}
-            >
-              Masse schätzen
-            </button>
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-2xl backdrop-blur sm:p-7">
+        {step !== 'result' && (
+          <div className="mb-6 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-red-500 transition-all duration-300"
+              style={{ width: `${STEP_PROGRESS[step]}%` }}
+            />
           </div>
-        </div>
-      )}
+        )}
 
-      {step === 'directMass' && (
-        <div>
-          <h1>Masse eingeben</h1>
-          <div className="form-group">
-            <label htmlFor="masse" className="form-label">
-              Gesamtmasse:
-            </label>
-            <div className="unit-group">
-              <input
-                id="masse"
-                type="number"
-                min="0"
-                step="any"
-                className="mass-input"
-                value={state.massValue}
-                onChange={(e) => {
-                  setValidationError(null);
-                  setState((prev) => ({ ...prev, massValue: e.target.value }));
-                }}
-              />
-              <div className="unit-selector">
-                {(['kg', 't'] as MassUnit[]).map((unit) => (
-                  <label
-                    key={unit}
-                    className={`unit-option ${state.massUnit === unit ? 'selected' : ''}`}
-                  >
-                    <input
-                      type="radio"
-                      name="unit"
-                      value={unit}
-                      checked={state.massUnit === unit}
-                      onChange={() => {
-                        setValidationError(null);
-                        setState((prev) => ({ ...prev, massUnit: unit }));
-                      }}
-                    />
-                    {unit}
-                  </label>
-                ))}
-              </div>
+        {step === 'method' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">
+              Masse bestimmen
+            </h1>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                className={cardClass(state.massMethod === 'direct')}
+                onClick={() => handleSelectMassMethod('direct')}
+              >
+                <Scale className="h-9 w-9 text-red-400" />
+                <span>Direkte Eingabe</span>
+              </button>
+              <button
+                type="button"
+                className={cardClass(state.massMethod === 'estimate')}
+                onClick={() => handleSelectMassMethod('estimate')}
+              >
+                <Calculator className="h-9 w-9 text-red-400" />
+                <span>Masse schätzen</span>
+              </button>
             </div>
-            {validationError && (
-              <p className="error-message">{validationError}</p>
-            )}
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-            <button
-              type="button"
-              className="nav-button primary"
-              onClick={handleValidateDirectMass}
-            >
-              Weiter
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'directAxles' && (
-        <div>
-          <h1>Anzahl der Achsen</h1>
-          <div className="form-group">
-            <span className="form-label">Gesamtanzahl Achsen:</span>
-            <div className="button-group">
+        {step === 'directMass' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">
+              Masse eingeben
+            </h1>
+            <div className="space-y-3">
+              <label
+                htmlFor="masse"
+                className="block text-sm font-medium text-zinc-300"
+              >
+                Gesamtmasse
+              </label>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="masse"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
+                  placeholder="z. B. 12.5"
+                  className="w-full rounded-xl border-2 border-zinc-700 bg-zinc-950 px-4 py-3.5 text-lg text-white placeholder-zinc-600 focus:border-red-500 focus:outline-none"
+                  value={state.massValue}
+                  onChange={(e) => {
+                    setValidationError(null);
+                    setState((prev) => ({
+                      ...prev,
+                      massValue: e.target.value,
+                    }));
+                  }}
+                />
+                <div className="grid grid-cols-2 gap-2 sm:w-40">
+                  {(['kg', 't'] as MassUnit[]).map((unit) => (
+                    <label
+                      key={unit}
+                      className={`flex cursor-pointer items-center justify-center rounded-xl border-2 py-3 font-semibold transition ${
+                        state.massUnit === unit
+                          ? 'border-red-500 bg-red-500/15 text-white'
+                          : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="unit"
+                        value={unit}
+                        className="sr-only"
+                        checked={state.massUnit === unit}
+                        onChange={() => {
+                          setValidationError(null);
+                          setState((prev) => ({ ...prev, massUnit: unit }));
+                        }}
+                      />
+                      {unit}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              {validationError && (
+                <p className="text-sm font-medium text-red-400">
+                  {validationError}
+                </p>
+              )}
+            </div>
+            <div className="mt-7 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+              <button
+                type="button"
+                onClick={handleValidateDirectMass}
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-500"
+              >
+                Weiter
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 'directAxles' && (
+          <div>
+            <h1 className="mb-2 text-2xl font-bold text-white">
+              Anzahl der Achsen
+            </h1>
+            <p className="mb-5 text-sm text-zinc-400">Gesamtanzahl Achsen</p>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {AXLE_COUNTS.map((num) => (
                 <button
                   key={num}
                   type="button"
-                  className={`number-button ${state.totalAxles === num ? 'selected' : ''}`}
+                  className={cardClass(state.totalAxles === num)}
                   onClick={() => handleSelectDirectAxles(num)}
                 >
-                  {num}
+                  <span className="text-xl">{num}</span>
                 </button>
               ))}
             </div>
-          </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === 'vehicleType' && (
-        <div>
-          <h1>Fahrzeugtyp</h1>
-          <div className="form-group">
-            <span className="form-label">Fahrzeugtyp:</span>
-            <div className="button-group">
+            <div className="mt-7">
               <button
                 type="button"
-                className={`number-button ${state.vehicleType === 'pkw' ? 'selected' : ''}`}
-                onClick={() => handleSelectVehicleType('pkw')}
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
               >
-                <img src={assetUrl('PKW.png')} alt="PKW" />
-                PKW
-              </button>
-              <button
-                type="button"
-                className={`number-button ${state.vehicleType === 'transporter' ? 'selected' : ''}`}
-                onClick={() => handleSelectVehicleType('transporter')}
-              >
-                <img src={assetUrl('Transporter.png')} alt="Transporter" />
-                Transporter
-              </button>
-              <button
-                type="button"
-                className={`number-button ${state.vehicleType === 'lkw_klein' ? 'selected' : ''}`}
-                onClick={() => handleSelectVehicleType('lkw_klein')}
-              >
-                <img src={assetUrl('Lkw_klein.png')} alt="LKW klein" />
-                LKW klein
-              </button>
-              <button
-                type="button"
-                className={`number-button ${state.vehicleType === 'lkw_gross' ? 'selected' : ''}`}
-                onClick={() => handleSelectVehicleType('lkw_gross')}
-              >
-                <img src={assetUrl('LKW_groß.png')} alt="LKW groß" />
-                LKW groß
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
               </button>
             </div>
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'totalAxles' && (
-        <div>
-          <h1>Achsenanzahl</h1>
-          <div className="form-group">
-            <span className="form-label">Gesamtanzahl Achsen:</span>
-            <div className="button-group">
+        {step === 'vehicleType' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">Fahrzeugtyp</h1>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className={cardClass(state.vehicleType === 'pkw')}
+                onClick={() => handleSelectVehicleType('pkw')}
+              >
+                <PkwIcon />
+                <span>PKW</span>
+              </button>
+              <button
+                type="button"
+                className={cardClass(state.vehicleType === 'transporter')}
+                onClick={() => handleSelectVehicleType('transporter')}
+              >
+                <TransporterIcon />
+                <span>Transporter</span>
+              </button>
+              <button
+                type="button"
+                className={cardClass(state.vehicleType === 'lkw_klein')}
+                onClick={() => handleSelectVehicleType('lkw_klein')}
+              >
+                <LkwKleinIcon />
+                <span>LKW klein</span>
+              </button>
+              <button
+                type="button"
+                className={cardClass(state.vehicleType === 'lkw_gross')}
+                onClick={() => handleSelectVehicleType('lkw_gross')}
+              >
+                <LkwGrossIcon />
+                <span>LKW groß</span>
+              </button>
+            </div>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 'totalAxles' && (
+          <div>
+            <h1 className="mb-2 text-2xl font-bold text-white">Achsenanzahl</h1>
+            <p className="mb-5 text-sm text-zinc-400">Gesamtanzahl Achsen</p>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {AXLE_COUNTS.map((num) => (
                 <button
                   key={num}
                   type="button"
-                  className={`number-button ${state.totalAxles === num ? 'selected' : ''}`}
+                  className={cardClass(state.totalAxles === num)}
                   onClick={() => handleSelectTotalAxles(num)}
                 >
-                  {num}
+                  <span className="text-xl">{num}</span>
                 </button>
               ))}
             </div>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+            </div>
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'doubleAxles' && state.totalAxles !== null && (
-        <div>
-          <h1>Doppelachsen</h1>
-          <div className="form-group">
-            <span className="form-label">Davon Doppelachsen:</span>
-            <div className="button-group">
+        {step === 'doubleAxles' && state.totalAxles !== null && (
+          <div>
+            <h1 className="mb-2 text-2xl font-bold text-white">Doppelachsen</h1>
+            <p className="mb-5 text-sm text-zinc-400">Davon Doppelachsen</p>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {Array.from({ length: state.totalAxles }, (_, i) => i).map(
                 (num) => (
                   <button
                     key={num}
                     type="button"
-                    className={`number-button ${state.doubleAxles === num ? 'selected' : ''}`}
+                    className={cardClass(state.doubleAxles === num)}
                     onClick={() => handleSelectDoubleAxles(num)}
                   >
-                    {num}
+                    <span className="text-xl">{num}</span>
                   </button>
                 )
               )}
             </div>
-          </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === 'loadLevel' && (
-        <div>
-          <h1>Beladung</h1>
-          <div className="form-group">
-            <span className="form-label">Beladung:</span>
-            <div className="button-group">
+            <div className="mt-7">
               <button
                 type="button"
-                className={`number-button ${state.loadLevel === 'leer' ? 'selected' : ''}`}
-                onClick={() => handleSelectLoadLevel('leer')}
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
               >
-                <img src={assetUrl('leer.png')} alt="Leer" />
-                Leer
-              </button>
-              <button
-                type="button"
-                className={`number-button ${state.loadLevel === 'halb' ? 'selected' : ''}`}
-                onClick={() => handleSelectLoadLevel('halb')}
-              >
-                <img src={assetUrl('halb.png')} alt="Halb" />
-                Halb
-              </button>
-              <button
-                type="button"
-                className={`number-button ${state.loadLevel === 'voll' ? 'selected' : ''}`}
-                onClick={() => handleSelectLoadLevel('voll')}
-              >
-                <img src={assetUrl('voll.png')} alt="Voll" />
-                Voll
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
               </button>
             </div>
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'brakedAxles' && state.totalAxles !== null && (
-        <div>
-          <h1>Gebremste Achsen</h1>
-          <div className="form-group">
-            <span className="form-label">Anzahl der gebremsten Achsen:</span>
-            <div className="button-group">
+        {step === 'loadLevel' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">Beladung</h1>
+            <div className="grid grid-cols-3 gap-3">
+              {(['leer', 'halb', 'voll'] as LoadLevel[]).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  className={cardClass(state.loadLevel === level)}
+                  onClick={() => handleSelectLoadLevel(level)}
+                >
+                  <LoadIcon level={level} />
+                  <span className="capitalize">{level}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 'brakedAxles' && state.totalAxles !== null && (
+          <div>
+            <h1 className="mb-2 text-2xl font-bold text-white">
+              Gebremste Achsen
+            </h1>
+            <p className="mb-5 text-sm text-zinc-400">
+              Anzahl der gebremsten Achsen
+            </p>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {Array.from({ length: state.totalAxles + 1 }, (_, i) => i).map(
                 (num) => (
                   <button
                     key={num}
                     type="button"
-                    className={`number-button ${state.brakedAxles === num ? 'selected' : ''}`}
+                    className={cardClass(state.brakedAxles === num)}
                     onClick={() => handleSelectBrakedAxles(num)}
                   >
-                    {num}
+                    <span className="text-xl">{num}</span>
                   </button>
                 )
               )}
             </div>
-          </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === 'surface' && (
-        <div>
-          <h1>Untergrund</h1>
-          <div className="form-group">
-            <span className="form-label">Untergrund:</span>
-            <div className="button-group">
+            <div className="mt-7">
               <button
                 type="button"
-                className={`number-button ${state.surface === 'strasse' ? 'selected' : ''}`}
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 'surface' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">Untergrund</h1>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                className={cardClass(state.surface === 'strasse')}
                 onClick={() => handleSelectSurface('strasse')}
               >
-                <img src={assetUrl('strasse.png')} alt="Straße" />
-                Straße
+                <SurfaceIcon type="strasse" />
+                <span>Straße</span>
               </button>
               <button
                 type="button"
-                className={`number-button ${state.surface === 'kies' ? 'selected' : ''}`}
+                className={cardClass(state.surface === 'kies')}
                 onClick={() => handleSelectSurface('kies')}
               >
-                <img src={assetUrl('kies.png')} alt="Kies" />
-                Kies
+                <SurfaceIcon type="kies" />
+                <span>Kies</span>
               </button>
               <button
                 type="button"
-                className={`number-button ${state.surface === 'rasen' ? 'selected' : ''}`}
+                className={cardClass(state.surface === 'rasen')}
                 onClick={() => handleSelectSurface('rasen')}
               >
-                <img src={assetUrl('gras.png')} alt="Rasen" />
-                Rasen
+                <SurfaceIcon type="rasen" />
+                <span>Rasen</span>
+              </button>
+            </div>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
               </button>
             </div>
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'slope' && (
-        <div>
-          <h1>Steigung</h1>
-          <div className="form-group">
-            <span className="form-label">Steigung:</span>
-            <div className="button-group">
+        {step === 'slope' && (
+          <div>
+            <h1 className="mb-5 text-2xl font-bold text-white">Steigung</h1>
+            <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
-                className={`number-button ${state.slope === 0 ? 'selected' : ''}`}
+                className={cardClass(state.slope === 0)}
                 onClick={() => handleSelectSlope(0)}
               >
-                <img src={assetUrl('flach.png')} alt="Flach (0%)" />
-                Flach (0%)
+                <SlopeIcon percent={0} />
+                <span>Flach (0%)</span>
               </button>
               <button
                 type="button"
-                className={`number-button ${state.slope === 15 ? 'selected' : ''}`}
+                className={cardClass(state.slope === 15)}
                 onClick={() => handleSelectSlope(15)}
               >
-                <img src={assetUrl('mittel.png')} alt="Mittel (15%)" />
-                Mittel (15%)
+                <SlopeIcon percent={15} />
+                <span>Mittel (15%)</span>
               </button>
               <button
                 type="button"
-                className={`number-button ${state.slope === 30 ? 'selected' : ''}`}
+                className={cardClass(state.slope === 30)}
                 onClick={() => handleSelectSlope(30)}
               >
-                <img src={assetUrl('steil.png')} alt="Steil (30%)" />
-                Steil (30%)
+                <SlopeIcon percent={30} />
+                <span>Steil (30%)</span>
+              </button>
+            </div>
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
               </button>
             </div>
           </div>
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {step === 'result' && result && (
-        <div>
-          <h1>Ergebnis</h1>
-          <div className="result-card">
-            <h2>Benötigte Zugkraft (geschätzt):</h2>
-            <p className="result-value">{result.formattedForce}</p>
+        {step === 'result' && result && (
+          <div>
+            <div className="mb-4 flex items-center gap-2 text-emerald-400">
+              <CheckCircle2 className="h-6 w-6" />
+              <h1 className="text-2xl font-bold text-white">Ergebnis</h1>
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-6 text-white shadow-lg shadow-blue-600/20">
+              <p className="text-sm font-medium text-blue-100">
+                Benötigte Zugkraft (geschätzt)
+              </p>
+              <p className="mt-1 text-4xl font-extrabold tracking-tight">
+                {result.formattedForce}
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm sm:grid-cols-4">
+              <div>
+                <span className="block text-xs text-zinc-500">Masse</span>
+                <span className="font-semibold text-zinc-200">
+                  {state.massValue} {state.massUnit}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-zinc-500">
+                  Gebremste Achsen
+                </span>
+                <span className="font-semibold text-zinc-200">
+                  {state.brakedAxles} / {state.totalAxles}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-zinc-500">Untergrund</span>
+                <span className="font-semibold capitalize text-zinc-200">
+                  {state.surface}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-zinc-500">Steigung</span>
+                <span className="font-semibold text-zinc-200">
+                  {state.slope}%
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-xl border border-red-500/40 bg-red-950/25 p-4 text-sm text-red-200">
+              Hinweis: Bei dem berechneten Wert handelt es sich um einen
+              Schätzwert zur groben Orientierung. Der Kranmaschinist trägt die
+              volle Verantwortung für sein Handeln und muss die örtlichen
+              Gegebenheiten sowie weitere Einflussfaktoren eigenständig
+              bewerten.
+            </div>
+
+            {result.highSlopeWarning && (
+              <p className="mt-3 flex items-center gap-2 text-sm font-bold text-red-400">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                Achtung: Steigung über 30% – Extreme Vorsicht geboten!
+              </p>
+            )}
+
+            <div className="mt-7 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={goBack}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-700"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Zurück
+              </button>
+              <button
+                type="button"
+                onClick={resetCalculator}
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-500"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Neue Berechnung
+              </button>
+            </div>
           </div>
-          <p className="disclaimer">
-            Hinweis: Bei dem berechneten Wert handelt es sich um einen
-            Schätzwert zur groben Orientierung. Der Kranmaschinist trägt die
-            volle Verantwortung für sein Handeln und muss die örtlichen
-            Gegebenheiten sowie weitere Einflussfaktoren eigenständig bewerten.
-          </p>
-          {result.highSlopeWarning && (
-            <p className="warning-text">
-              Achtung: Steigung über 30% - Extreme Vorsicht geboten!
-            </p>
-          )}
-          <div className="navigation">
-            <button type="button" className="nav-button" onClick={goBack}>
-              Zurück
-            </button>
-            <button
-              type="button"
-              className="nav-button primary"
-              onClick={resetCalculator}
-            >
-              Neue Berechnung
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </main>
   );
 }
 
